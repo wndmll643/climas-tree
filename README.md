@@ -1,8 +1,25 @@
+# climas-tree
+
+A terminal animation: a Christmas tree that is a bouldering wall. Every process
+on your machine sets a route on it, built from the threads, memory, CPU, child
+processes and open files it is using. Busy processes climb, fall, dyno and top
+out at the star, then come down the mountain on skis, a snowboard or a sled.
+
 ```
-usage: rb_xmas_text.py [-h] [--speed SPEED] [--seed SEED]
+python3 climas-tree.py
+```
+
+```
+usage: climas-tree.py [-h] [--speed SPEED] [--climbers CLIMBERS]
 
 options:
-  -h, --help     show this help message and exit
-  --speed SPEED  animation speed multiplier
-  --seed SEED
+  -h, --help           show this help message and exit
+  --speed SPEED        climbing speed multiplier
+  --climbers CLIMBERS  how many processes climb: 'all' (default) or a number
+                       (busiest first)
 ```
+
+Python 3 standard library only. Press `q` or Ctrl-C to quit.
+
+Started from [swan2718/rbmas-tree](https://github.com/swan2718/rbmas-tree),
+a red-black tree drawn as a Christmas tree.
