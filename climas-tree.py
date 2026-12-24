@@ -20,7 +20,7 @@ skip holds and fall.  The tree stands in a pass between two snowy mountains;
 whoever tops out jumps off the star and comes down one of them to the village
 on skis, a snowboard or a sled, under a paraglider, or as a snowball.
 
-    python3 climas-tree.py [--speed 1.0] [--climbers all|N]      q / Ctrl-C to quit
+    python3 climas-tree.py [--speed 1.0] [--climbers all|N] [--screensaver]      q / Ctrl-C to quit
 """
 import argparse
 import math
@@ -267,6 +267,7 @@ class Scene:
         self.cols, self.rows = 0, 0
         self.fd = None        # POSIX: stdin fd while keys are wanted
         self.keys = False     # Windows: poll msvcrt
+        self.anykey = False   # screensaver: any key quits
 
     def wait(self, dur):
         end = time.time() + dur
@@ -287,14 +288,14 @@ class Scene:
                 if ch in ("\x00", "\xe0"):      # arrow / function key: swallow its 2nd code
                     msvcrt.getwch()
                     continue
-                if ch in ("q", "Q", "\x03", "\x1b"):
+                if self.anykey or ch in ("q", "Q", "\x03", "\x1b"):
                     raise KeyboardInterrupt
             return
         if self.fd is None:
             return
         while select.select([self.fd], [], [], 0)[0]:
             ch = os.read(self.fd, 16)
-            if not ch or b"q" in ch.lower() or b"\x03" in ch:
+            if not ch or self.anykey or b"q" in ch.lower() or b"\x03" in ch:
                 raise KeyboardInterrupt
 
     # -- geometry --------------------------------------------------------------
@@ -528,7 +529,7 @@ class Scene:
         sy = ty + self.TH + 2
         g.text(cx, sy, self.news[0], self.news[1], True)
         g.text(cx, sy + 1, "   ".join(f"{s} {lab}" for s, _, lab in KINDS), 244)
-        g.text(cx, sy + 2, "q: quit", 238)
+        g.text(cx, sy + 2, "any key: quit" if self.anykey else "q: quit", 238)
         return g
 
     def village(self, g, t, gy):
@@ -784,6 +785,7 @@ def enable_vt():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--speed", type=float, default=1.0, help="climbing speed multiplier")
+    ap.add_argument("--screensaver", action="store_true", help="quit on any key")
     ap.add_argument("--climbers", default="all",
                     help="how many processes climb: 'all' (default) or a number (busiest first)")
     args = ap.parse_args()
@@ -793,6 +795,7 @@ def main():
     if watch:
         watch.start()
     scene = Scene(args.speed, nclimb, watch)
+    scene.anykey = args.screensaver
 
     fd = old = None
     if WIN:

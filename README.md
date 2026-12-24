@@ -10,13 +10,22 @@ python3 climas-tree.py
 ```
 
 ```
-usage: climas-tree.py [-h] [--speed SPEED] [--climbers CLIMBERS]
+usage: climas-tree.py [-h] [--speed SPEED] [--screensaver]
+                      [--climbers CLIMBERS]
 
 options:
   -h, --help           show this help message and exit
   --speed SPEED        climbing speed multiplier
+  --screensaver        quit on any key
   --climbers CLIMBERS  how many processes climb: 'all' (default) or a number
                        (busiest first)
+```
+
+As a tmux screensaver (starts after 5 idle minutes, any key returns):
+
+```
+set -g lock-after-time 300
+set -g lock-command "python3 /path/to/climas-tree.py --screensaver"
 ```
 
 Python 3 standard library only. Press `q` or Ctrl-C to quit.
